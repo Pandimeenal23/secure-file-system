@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Editor Dashboard{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-2 sidebar py-4 px-3">
+      <div class="fw-bold mb-4 ps-2"><i class="fas fa-shield-alt me-2"></i>SecureApp</div>
+      <a href="{% url 'user_dashboard' %}" class="mb-1"><i class="fas fa-home me-2"></i>Dashboard</a>
+      <a href="{% url 'editor_dashboard' %}" class="active mb-1"><i class="fas fa-edit me-2"></i>Assigned Files</a>
+      <a href="{% url 'logout' %}" class="mb-1 mt-4"><i class="fas fa-sign-out-alt me-2"></i>Logout</a>
+    </div>
+    <div class="col-md-10 p-4">
+      <h5 class="fw-bold mb-4"><i class="fas fa-edit me-2 text-info"></i>Editor — Assigned Files</h5>
+      <div class="card">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light"><tr><th>Title</th><th>Status</th><th>Reviewer Note</th><th>Rejection Reason</th><th>Actions</th></tr></thead>
+            <tbody>
+              {% for doc in my_files %}
+              <tr>
+                <td class="fw-semibold">{{ doc.title }}</td>
+                <td>
+                  <span class="badge
+                    {% if doc.status == 'rejected' %}bg-danger
+                    {% elif doc.status == 'reviewed' %}bg-info
+                    {% elif doc.status == 'sent_to_viewer' %}bg-secondary
+                    {% else %}bg-primary{% endif %}">
+                    {{ doc.get_status_display }}
+                  </span>
+                </td>
+                <td class="small text-muted">{{ doc.reviewer_note|default:"—"|truncatechars:50 }}</td>
+                <td class="small text-danger">{{ doc.rejection_reason|default:"—"|truncatechars:50 }}</td>
+                {% comment %} <td>
+                  <div class="d-flex gap-1">
+                    <a href="{% url 'file_detail' doc.id %}" class="btn btn-sm btn-outline-secondary">Timeline</a>
+                    {% if doc.status == 'sent_to_editor' or doc.status == 'editing' or doc.status == 'rejected' %}
+                    <a href="{% url 'send_to_viewer' doc.id %}" class="btn btn-sm btn-info text-white">Send to Viewer</a>
+                    {% elif doc.status == 'reviewed' %}
+                    <a href="{% url 'send_to_approver' doc.id %}" class="btn btn-sm btn-success">Send to Approver</a>
+                    {% endif %}
+                  </div>
+                </td> {% endcomment %}
+                <td>
+                  <div class="dropdown">
+                    <button class="btn btn-sm btn-dark dropdown-toggle" data-bs-toggle="dropdown">
+                      Actions
+                    </button>
+                    <ul class="dropdown-menu">
+
+                      <!-- View File -->
+                      <li>
+                        <a class="dropdown-item" href="{{ doc.file.url }}" target="_blank">
+                          <i class="fas fa-eye me-2"></i>View File
+                        </a>
+                      </li>
+
+                      <!-- View Corrected File -->
+                      {% if doc.corrected_file %}
+                      <li>
+                        <a class="dropdown-item" href="{{ doc.corrected_file.url }}" target="_blank">
+                          <i class="fas fa-file-alt me-2"></i>View Corrected File
+                        </a>
+                      </li>
+                      {% endif %}
+
+                      <!-- Upload Corrected -->
+                      <li>
+                        <a class="dropdown-item" href="{% url 'upload_corrected_file' doc.id %}">
+                          <i class="fas fa-upload me-2"></i>Upload Corrected File
+                        </a>
+                      </li>
+
+                      <li><hr class="dropdown-divider"></li>
+
+                      <!-- Existing actions -->
+                      {% if doc.status == 'sent_to_editor' or doc.status == 'editing' or doc.status == 'rejected' %}
+                      <li>
+                        <a class="dropdown-item" href="{% url 'send_to_viewer' doc.id %}">
+                          <i class="fas fa-share me-2"></i>Send to Viewer
+                        </a>
+                      </li>
+                      {% elif doc.status == 'reviewed' %}
+                      <li>
+                        <a class="dropdown-item" href="{% url 'send_to_approver' doc.id %}">
+                          <i class="fas fa-check me-2"></i>Send to Approver
+                        </a>
+                      </li>
+                      {% endif %}
+
+                    </ul>
+                  </div>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-4">No files assigned to you yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

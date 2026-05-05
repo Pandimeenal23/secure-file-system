@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container mt-4">
+  <h4 class="fw-bold">{{ doc.title }}</h4>
+
+  <p><strong>Description:</strong> {{ doc.description }}</p>
+  <p><strong>Status:</strong> {{ doc.get_status_display }}</p>
+  <p><strong>Uploaded By:</strong> {{ doc.uploaded_by }}</p>
+  <p><strong>Date:</strong> {{ doc.created_at|date:"d M Y" }}</p>
+
+ {% if doc.corrected_file %}
+  <a href="{{ doc.corrected_file.url }}" class="btn btn-success">
+    Download Updated File
+  </a>
+{% else %}
+  <a href="{{ doc.file.url }}" class="btn btn-primary">
+    Download Original File
+  </a>
+{% endif %}
+</div>
+<button onclick="history.back()" class="btn btn-secondary mt-3">
+  ← Back
+</button>
+
+{% endblock %}

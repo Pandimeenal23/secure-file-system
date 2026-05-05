@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% block title %}Admin Panel{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-2 sidebar py-4 px-3">
+      <div class="fw-bold mb-4 ps-2"><i class="fas fa-shield-alt me-2"></i>Admin Panel</div>
+      <a href="{% url 'admin_dashboard' %}" class="active mb-1"><i class="fas fa-users me-2"></i>Users</a>
+      <a href="{% url 'security_logs' %}" class="mb-1"><i class="fas fa-file-alt me-2"></i>Security Logs</a>
+      <a href="{% url 'logout' %}" class="mb-1 mt-4"><i class="fas fa-sign-out-alt me-2"></i>Logout</a>
+    </div>
+
+    <!-- Main -->
+    <div class="col-md-10 p-4">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="fw-bold mb-0"><i class="fas fa-users-cog me-2 text-primary"></i>User Management</h5>
+        {% if stats.unread_alerts > 0 %}
+        <span class="badge bg-danger fs-6"><i class="fas fa-bell me-1"></i>{{ stats.unread_alerts }} Alert{{ stats.unread_alerts|pluralize }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Stats -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-2"><div class="card p-3 text-center"><div class="text-muted small">Total</div><div class="fw-bold fs-4">{{ stats.total_users }}</div></div></div>
+        <div class="col-md-2"><div class="card p-3 text-center"><div class="text-warning small">Pending</div><div class="fw-bold fs-4 text-warning">{{ stats.pending }}</div></div></div>
+        <div class="col-md-2"><div class="card p-3 text-center"><div class="text-success small">Approved</div><div class="fw-bold fs-4 text-success">{{ stats.approved }}</div></div></div>
+        <div class="col-md-2"><div class="card p-3 text-center"><div class="text-danger small">Blocked</div><div class="fw-bold fs-4 text-danger">{{ stats.blocked }}</div></div></div>
+        <div class="col-md-2"><div class="card p-3 text-center"><div class="text-danger small">Honey Trapped</div><div class="fw-bold fs-4 text-danger">{{ stats.honey_trapped }}</div></div></div>
+      </div>
+
+      <!-- Notifications -->
+      {% if notifications %}
+      <div class="card mb-4 border-danger">
+        <div class="card-header bg-danger text-white fw-semibold"><i class="fas fa-exclamation-triangle me-2"></i>Security Alerts</div>
+        <div class="card-body p-0">
+          {% for n in notifications %}
+          <div class="d-flex align-items-center justify-content-between p-3 border-bottom">
+            <div>
+              <span class="badge bg-warning text-dark me-2">{{ n.get_notif_type_display }}</span>
+              {{ n.message }}
+              <div class="text-muted small">{{ n.created_at|timesince }} ago</div>
+            </div>
+            <a href="{% url 'mark_read' n.id %}" class="btn btn-sm btn-outline-secondary">Dismiss</a>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- ✅ PENDING USERS APPROVAL SECTION — NEWLY ADDED -->
+      <div class="card mb-4 border-warning">
+        <div class="card-header bg-warning text-dark fw-semibold d-flex justify-content-between align-items-center">
+          <span><i class="fas fa-user-clock me-2"></i>Pending Approvals</span>
+          <span class="badge bg-dark">{{ stats.pending }}</span>
+        </div>
+        <div class="card-body p-0">
+          {% if pending_users %}
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Username</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Registered</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for u in pending_users %}
+                <tr>
+                  <td class="fw-semibold">{{ u.username }}</td>
+                  <td>{{ u.email }}</td>
+                  <td><span class="badge bg-info text-dark">{{ u.get_role_display|default:"—" }}</span></td>
+                  <td class="text-muted small">{{ u.date_joined|date:"d M Y, H:i" }}</td>
+                  <td>
+                    <div class="d-flex gap-2">
+                      <a href="{% url 'approve_user' u.id %}" class="btn btn-sm btn-success">
+                        <i class="fas fa-check me-1"></i>Approve
+                      </a>
+                      <a href="{% url 'block_user' u.id %}" class="btn btn-sm btn-danger"
+                         onclick="return confirm('Reject {{ u.username }}?')">
+                        <i class="fas fa-times me-1"></i>Reject
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center text-muted py-4">
+            <i class="fas fa-check-circle text-success me-2"></i>No pending approvals.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      <!-- END PENDING SECTION -->
+
+      <!-- All Users Table -->
+      <div class="card">
+        <div class="card-header fw-semibold bg-white">All Users</div>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Username</th><th>Email</th><th>Role</th><th>Status</th>
+                <th>Honey Trap</th><th>Joined</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in users %}
+              <tr>
+                <td class="fw-semibold">{{ u.username }}</td>
+                <td>{{ u.email }}</td>
+                <td><span class="badge bg-info text-dark">{{ u.get_role_display|default:"—" }}</span></td>
+                <td>
+                  {% if u.status == 'approved' %}<span class="badge bg-success">Approved</span>
+                  {% elif u.status == 'pending' %}<span class="badge bg-warning text-dark">Pending</span>
+                  {% else %}<span class="badge bg-danger">Blocked</span>{% endif %}
+                </td>
+                <td>
+                  {% if u.is_honey_trapped %}<span class="badge bg-danger"><i class="fas fa-bug me-1"></i>Yes</span>
+                  {% else %}<span class="text-muted">—</span>{% endif %}
+                </td>
+
+                <td class="text-muted small">{{ u.date_joined|date:"d M Y" }}</td>
+                <td>
+                  <div class="d-flex gap-1 flex-wrap">
+                    {% if u.status == 'pending' %}
+                    <a href="{% url 'approve_user' u.id %}" class="btn btn-sm btn-success" title="Approve"><i class="fas fa-check"></i></a>
+                    {% endif %}
+                    {% if u.status != 'blocked' %}
+                    <a href="{% url 'block_user' u.id %}" class="btn btn-sm btn-warning" title="Block"><i class="fas fa-ban"></i></a>
+                    {% else %}
+                    <a href="{% url 'unblock_user' u.id %}" class="btn btn-sm btn-info" title="Unblock"><i class="fas fa-unlock"></i></a>
+                    {% endif %}
+                    <!-- ✅ Honey Trap Unblock -->
+                    {% if u.is_honey_trapped %}
+                    <a href="{% url 'unblock_honeytrap' u.id %}" class="btn btn-sm btn-primary" title="Unblock Honey Trap"
+                      onclick="return confirm('Unblock {{ u.username }} from honey trap?')">
+                      <i class="fas fa-bug-slash"></i>
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'delete_user' u.id %}" class="btn btn-sm btn-danger"
+                       onclick="return confirm('Permanently delete {{ u.username }}?')" title="Delete">
+                      <i class="fas fa-trash"></i>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="7" class="text-center text-muted py-4">No users registered yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Logs -->
+      <div class="card mt-4">
+        <div class="card-header fw-semibold bg-white d-flex justify-content-between">
+          Recent Security Logs
+          <a href="{% url 'security_logs' %}" class="btn btn-sm btn-outline-primary">View All</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <thead class="table-light"><tr><th>Type</th><th>User</th><th>IP</th><th>Description</th><th>Time</th></tr></thead>
+            <tbody>
+              {% for log in logs %}
+              <tr>
+                <td><span class="badge {% if 'failed' in log.log_type or 'honey' in log.log_type %}bg-danger{% elif 'success' in log.log_type %}bg-success{% else %}bg-secondary{% endif %}">{{ log.get_log_type_display }}</span></td>
+                <td>{{ log.user|default:"—" }}</td>
+                <td class="font-monospace small">{{ log.ip_address|default:"—" }}</td>
+                <td class="small text-muted">{{ log.description|truncatechars:60 }}</td>
+                <td class="small text-muted">{{ log.timestamp|timesince }} ago</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-3">No logs yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

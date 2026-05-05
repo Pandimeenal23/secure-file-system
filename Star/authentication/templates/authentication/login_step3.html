@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Login — Step 3{% endblock %}
+{% block content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg,#0f2b5b,#1a6eff);">
+  <div class="card p-4" style="width:100%;max-width:420px;">
+    <div class="text-center mb-4">
+      <div class="mb-2"><i class="fas fa-envelope fa-3x text-success"></i></div>
+      <h4 class="fw-bold">Email OTP</h4>
+      <p class="text-muted small">Step 3 of 4 — Email Verification</p>
+      <div class="d-flex justify-content-center gap-2 mb-2">
+        <span class="step-badge bg-success">✓</span>
+        <span class="step-badge bg-success">✓</span>
+        <span class="step-badge">3</span>
+        <span class="step-badge opacity-25">4</span>
+      </div>
+    </div>
+
+    <div class="alert alert-success small text-center">
+      <i class="fas fa-paper-plane me-1"></i>
+      OTP sent to <strong>{{ email }}</strong><br>
+      <span class="text-muted">Valid for 10 minutes.</span>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Enter 6-Digit OTP</label>
+        <input type="text" name="email_otp" class="form-control form-control-lg text-center font-monospace letter-spacing-3"
+          maxlength="6" placeholder="_ _ _ _ _ _" required autofocus autocomplete="off"
+          style="font-size:2rem;letter-spacing:0.5em;">
+      </div>
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+        <i class="fas fa-arrow-right me-2"></i>Verify OTP
+      </button>
+    </form>
+
+    <div class="text-center mt-3">
+      <small class="text-muted"><i class="fas fa-clock me-1"></i><span id="timer">10:00</span> remaining</small>
+    </div>
+  </div>
+</div>
+<script>
+let t = 600;
+const el = document.getElementById('timer');
+const iv = setInterval(()=>{
+  t--;
+  const m=Math.floor(t/60), s=t%60;
+  el.textContent=(m+':'+String(s).padStart(2,'0'));
+  if(t<=0){clearInterval(iv);el.textContent='Expired';el.style.color='red';}
+},1000);
+</script>
+{% endblock %}

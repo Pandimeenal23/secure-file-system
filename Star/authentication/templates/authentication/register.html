@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Register — SecureApp{% endblock %}
+{% block content %}
+<div style="height:100vh; overflow:hidden; background: url('https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=1600&q=80') no-repeat center center; background-size: cover;"
+     class="d-flex align-items-center justify-content-center">
+
+  <div class="card p-5 shadow-lg rounded-4"
+       style="width:100%; max-width:480px; backdrop-filter: blur(12px); background: rgba(255,255,255,0.15); border: none;">
+    
+    <div class="text-center mb-4">
+      <i class="fas fa-user-plus fa-3x text-white mb-2"></i>
+      <h4 class="fw-bold text-white">Create Account</h4>
+      <p class="text-light small">Register and await admin approval</p>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label fw-semibold text-white">Username</label>
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="fas fa-user"></i></span>
+          <input type="text" name="username" class="form-control" required autofocus>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold text-white">Email Address</label>
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="fas fa-envelope"></i></span>
+          <input type="email" name="email" class="form-control" required>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold text-white">Role</label>
+        <select name="role" class="form-select" required>
+          <option value="">— Select your role —</option>
+          <option value="file_admin">File Administrator</option>
+          <option value="editor">Editor</option>
+          <option value="approver">Approver</option>
+          <option value="viewer">Viewer</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold text-white">Password</label>
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="fas fa-lock"></i></span>
+          <input type="password" name="password" class="form-control" required>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label fw-semibold text-white">Confirm Password</label>
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="fas fa-lock"></i></span>
+          <input type="password" name="confirm_password" class="form-control" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+        <i class="fas fa-user-plus me-2"></i>Register
+      </button>
+    </form>
+
+    <hr class="border-light">
+    <p class="text-center small text-light mb-0">
+      Already registered? <a href="{% url 'login_step1' %}" class="text-white text-decoration-underline">Login</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

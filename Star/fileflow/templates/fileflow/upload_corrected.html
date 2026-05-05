@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container mt-5">
+  <div class="card p-4">
+    <h5 class="fw-bold mb-3">Upload Corrected File</h5>
+
+    <p><strong>Title:</strong> {{ doc.title }}</p>
+
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      
+      <div class="mb-3">
+        <label class="form-label">Choose Corrected File</label>
+        <input type="file" name="corrected_file" class="form-control" required>
+      </div>
+
+      <button class="btn btn-primary">Upload</button>
+      <a href="{% url 'editor_dashboard' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

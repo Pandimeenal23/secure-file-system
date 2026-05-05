@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Login — Step 2{% endblock %}
+{% block content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg,#0f2b5b,#1a6eff);">
+  <div class="card p-4" style="width:100%;max-width:420px;">
+    <div class="text-center mb-4">
+      <div class="mb-2"><i class="fas fa-clock fa-3x text-warning"></i></div>
+      <h4 class="fw-bold">Dynamic Password</h4>
+      <p class="text-muted small">Step 2 of 4 — Time-Based Verification</p>
+      <div class="d-flex justify-content-center gap-2 mb-2">
+        <span class="step-badge bg-success">✓</span>
+        <span class="step-badge">2</span>
+        <span class="step-badge opacity-25">3</span>
+        <span class="step-badge opacity-25">4</span>
+      </div>
+    </div>
+
+    <div class="alert alert-info small">
+      <i class="fas fa-info-circle me-1"></i>
+      <strong>How it works:</strong> Your dynamic password is derived from the <strong>current system time</strong>.
+      Formula: <code>HHMM + reversed_MM + digit_sum</code><br>
+      <span class="text-muted">e.g., 14:30 → <strong>143003</strong>8</span>
+    </div>
+
+    <div class="text-center mb-3 p-3 bg-light rounded">
+      <div class="text-muted small mb-1">Current System Time</div>
+      <div id="live-clock" class="fw-bold fs-4 font-monospace text-primary"></div>
+      <!-- <div class="text-muted small mt-1">Your dynamic password: <span id="dynamic-pwd" class="fw-bold text-danger font-monospace"></span></div> -->
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Enter Dynamic Password</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fas fa-key"></i></span>
+          <input type="text" name="dynamic_password" class="form-control font-monospace" placeholder="Enter time-based password" required autofocus autocomplete="off">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+        <i class="fas fa-arrow-right me-2"></i>Continue to Step 3
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+function calcDynPwd() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  const rev = mm.split('').reverse().join('');
+  const digits = (hh+mm).split('').reduce((a,c)=>a+parseInt(c),0);
+  return hh+mm+rev+digits;
+}
+function updateClock() {
+  const now = new Date();
+  document.getElementById('live-clock').textContent =
+    String(now.getHours()).padStart(2,'0')+':'+
+    String(now.getMinutes()).padStart(2,'0')+':'+
+    String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('dynamic-pwd').textContent = calcDynPwd();
+}
+setInterval(updateClock, 1000);
+updateClock();
+</script>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-2 sidebar py-4 px-3">
+      <div class="fw-bold mb-4 ps-2"><i class="fas fa-shield-alt me-2"></i>SecureApp</div>
+      <a href="{% url 'user_dashboard' %}" class="active mb-1"><i class="fas fa-home me-2"></i>Dashboard</a>
+      {% if user.role == 'file_admin' %}
+        <a href="{% url 'file_admin_dashboard' %}" class="mb-1"><i class="fas fa-folder-open me-2"></i>My Files</a>
+        <a href="{% url 'upload_file' %}" class="mb-1"><i class="fas fa-upload me-2"></i>Upload File</a>
+      {% elif user.role == 'editor' %}
+        <a href="{% url 'editor_dashboard' %}" class="mb-1"><i class="fas fa-edit me-2"></i>Assigned Files</a>
+      {% elif user.role == 'viewer' %}
+        <a href="{% url 'viewer_dashboard' %}" class="mb-1"><i class="fas fa-eye me-2"></i>Review Queue</a>
+      {% elif user.role == 'approver' %}
+        <a href="{% url 'approver_dashboard' %}" class="mb-1"><i class="fas fa-check-circle me-2"></i>Approval Queue</a>
+      {% endif %}
+      <a href="{% url 'logout' %}" class="mb-1 mt-4"><i class="fas fa-sign-out-alt me-2"></i>Logout</a>
+    </div>
+
+    <!-- Main -->
+    <div class="col-md-10 p-4">
+      <div class="mb-4">
+        <h5 class="fw-bold">Welcome, {{ user.username }}! 👋</h5>
+        <p class="text-muted">You are logged in as <span class="badge bg-primary">{{ user.get_role_display }}</span></p>
+      </div>
+
+      <!-- Role Card -->
+      <div class="row g-3">
+        {% if user.role == 'file_admin' %}
+        <div class="col-md-6">
+          <div class="card p-4 h-100 border-start border-primary border-4">
+            <h6 class="fw-bold text-primary"><i class="fas fa-folder-open me-2"></i>File Administrator</h6>
+            <p class="text-muted small">Upload documents and assign them to editors. Track approval status of all your files.</p>
+            <div class="mt-auto d-flex gap-2">
+              <a href="{% url 'upload_file' %}" class="btn btn-primary btn-sm"><i class="fas fa-upload me-1"></i>Upload File</a>
+              <a href="{% url 'file_admin_dashboard' %}" class="btn btn-outline-primary btn-sm">View Files</a>
+            </div>
+          </div>
+        </div>
+        {% elif user.role == 'editor' %}
+        <div class="col-md-6">
+          <div class="card p-4 h-100 border-start border-info border-4">
+            <h6 class="fw-bold text-info"><i class="fas fa-edit me-2"></i>Editor</h6>
+            <p class="text-muted small">Edit assigned documents, send them for review, and forward reviewed files to the approver.</p>
+            <div class="mt-auto">
+              <a href="{% url 'editor_dashboard' %}" class="btn btn-info btn-sm text-white"><i class="fas fa-edit me-1"></i>Go to Editor Dashboard</a>
+            </div>
+          </div>
+        </div>
+        {% elif user.role == 'viewer' %}
+        <div class="col-md-6">
+          <div class="card p-4 h-100 border-start border-success border-4">
+            <h6 class="fw-bold text-success"><i class="fas fa-eye me-2"></i>Viewer</h6>
+            <p class="text-muted small">Review documents assigned to you and mark them as reviewed before returning to the editor.</p>
+            <div class="mt-auto">
+              <a href="{% url 'viewer_dashboard' %}" class="btn btn-success btn-sm"><i class="fas fa-eye me-1"></i>Go to Review Queue</a>
+            </div>
+          </div>
+        </div>
+        {% elif user.role == 'approver' %}
+        <div class="col-md-6">
+          <div class="card p-4 h-100 border-start border-warning border-4">
+            <h6 class="fw-bold text-warning"><i class="fas fa-check-circle me-2"></i>Approver</h6>
+            <p class="text-muted small">Accept or reject documents sent for final approval. Approved files appear on the File Admin's dashboard.</p>
+            <div class="mt-auto">
+              <a href="{% url 'approver_dashboard' %}" class="btn btn-warning btn-sm"><i class="fas fa-tasks me-1"></i>Go to Approval Queue</a>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Workflow Info -->
+        <div class="col-md-6">
+          <div class="card p-4 h-100 bg-light">
+            <h6 class="fw-bold"><i class="fas fa-project-diagram me-2 text-secondary"></i>File Workflow</h6>
+            <div class="small text-muted mt-2">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge bg-primary">File Admin</span><i class="fas fa-arrow-right"></i>
+                <span class="badge bg-info">Editor</span><i class="fas fa-arrow-right"></i>
+                <span class="badge bg-success">Viewer</span>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-arrow-right ms-5"></i>
+                <span class="badge bg-info">Editor</span><i class="fas fa-arrow-right"></i>
+                <span class="badge bg-warning text-dark">Approver</span><i class="fas fa-arrow-right"></i>
+                <span class="badge bg-primary">File Admin</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

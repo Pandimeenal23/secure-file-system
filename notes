@@ -1,0 +1,14 @@
+# python manage.py shell
+# from django.utils import timezone
+# from datetime import timedelta
+# from authentication.models import User
+
+# user = User.objects.get(username='your_username')
+
+# # 👇 make it expired (5 hours ago)
+# user.password_changed_at = timezone.now() - timedelta(hours=5)
+# user.save()
+
+# superuser 
+# username: admin
+# password: admin123
